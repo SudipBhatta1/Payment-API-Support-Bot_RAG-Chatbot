@@ -1,18 +1,3 @@
-"""
-Turns (question + retrieved chunks) into an answer.
-
-Two backends:
-  - LocalExtractiveLLM: no API key, no internet — synthesizes an answer
-    directly from the retrieved chunks. Good enough to prove the retrieval
-    pipeline works end-to-end, but it's not a real LLM and won't paraphrase
-    or reason across chunks.
-  - GroqLLM: the real thing. Requires GROQ_API_KEY and internet access,
-    which this sandbox doesn't have — run this locally.
-
-Both implement the same generate(question, context_docs) -> str interface,
-so swapping one for the other is a one-line change in rag_chain.py.
-"""
-
 import os
 import re
 

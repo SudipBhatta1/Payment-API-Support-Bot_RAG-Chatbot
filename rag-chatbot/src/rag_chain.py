@@ -1,11 +1,3 @@
-"""
-The RAG chain: question -> retrieve top-k chunks -> generate answer.
-
-Set RAG_LLM_BACKEND=groq (with GROQ_API_KEY set) to use a real LLM.
-Defaults to the local extractive fallback, which needs no API key and no
-internet — this is what runs inside this sandbox.
-"""
-
 import os
 
 from .document_loader import load_faq

@@ -1,23 +1,3 @@
-"""
-Local embedding backend — no external API or model download required.
-
-Why this exists: real deployments should use a proper embedding model
-(sentence-transformers, OpenAI, Cohere, etc.) because they capture semantic
-meaning, not just word overlap. This sandbox has no internet access to
-Hugging Face's model hub, so a real embedding model can't be downloaded
-here. Rather than fake results, this implements a genuinely-working local
-alternative — TF-IDF vectors reduced to a dense space with Truncated SVD
-(the same "latent semantic analysis" idea behind early semantic search) —
-that plugs into the exact same LangChain `Embeddings` interface. Swapping
-it for a real model in production is a one-line change (see
-get_production_embeddings() below).
-
-This is a legitimate technique on its own (LSA / TF-IDF+SVD predates neural
-embeddings and still works reasonably for small, single-domain corpora like
-this FAQ), but it will not generalize as well as a transformer embedding
-model to paraphrased or out-of-vocabulary queries. That trade-off is worth
-knowing and being able to explain, not just working around silently.
-"""
 
 from typing import List
 import numpy as np
@@ -52,7 +32,7 @@ class TfidfSvdEmbeddings(Embeddings):
             raise RuntimeError("Call .fit(corpus) before embedding — the vocabulary and SVD projection are learned from the corpus.")
         tfidf = self.vectorizer.transform(texts)
         vecs = self.svd.transform(tfidf)
-        # L2-normalize so cosine similarity (what Chroma uses by default) behaves sensibly.
+        # L2-normalize so cosine similarity (Chroma's default L2 distance then ranks the same way) behaves sensibly.
         norms = np.linalg.norm(vecs, axis=1, keepdims=True)
         norms[norms == 0] = 1
         return vecs / norms
@@ -65,10 +45,6 @@ class TfidfSvdEmbeddings(Embeddings):
 
 
 def get_production_embeddings():
-    """
-    The real embedding backend to use once this runs somewhere with
-    internet access to Hugging Face (or swap for OpenAIEmbeddings if using
-    the OpenAI API instead). Not used in this sandbox — see module docstring.
-    """
+    """Sentence-transformer embeddings (downloads the model on first use)."""
     from langchain_huggingface import HuggingFaceEmbeddings
     return HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
